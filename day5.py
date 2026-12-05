@@ -19,6 +19,9 @@ def btn_press(oldvalue, btn):
     else:  # number value
         newvalue = oldvalue * 10 + int(btn)
 
+    if newvalue > 9999:
+        newvalue = oldvalue
+
     #print(f"PRESS [{btn:^4}]  {oldvalue} > {newvalue}")
     return newvalue
 
@@ -33,7 +36,21 @@ def reachable_numbers(depth, display_value=0, values=None):
         btn_value = btn_press(display_value, btn)
         reachable_numbers(depth - 1, btn_value, values)
 
-# p1
+
+# p1 - search for every reachable number by 3 button presses
 values = set()
 reachable_numbers(3, values=values)
+print(sum(values))
+
+# p2 - search for every reachable number using any number of button presses
+values = set()
+todo = [0]
+while todo:
+    value = todo.pop()
+    values.add(value)
+
+    for btn in buttons:
+        newvalue = btn_press(value, btn)
+        if newvalue not in values:
+            todo.append(newvalue)
 print(sum(values))
