@@ -12,10 +12,7 @@ for line in aoc.lines(example=False):
 # Calculate the shortest distance between each node pair and look for smallest sum
 total_dist = {}
 for f in connections.keys():
-    # Calculate dijkstra distance with cost 1
-    def neighbours(n):
-        return [(v, 1) for v in connections[n]]
-    dist, prev = aoc.dijkstra(connections, f, neighbours)
+    dist, prev = aoc.dijkstra(connections, f)
 
     for t in connections.keys():
         total_dist.setdefault(t, 0)

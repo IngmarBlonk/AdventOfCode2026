@@ -1,3 +1,4 @@
+import collections.abc
 import fileinput
 import sys
 import re
@@ -45,11 +46,23 @@ class Point(namedtuple("Point", "x y")):
     mh = manhattan_distance
 
 
-def dijkstra(graph, start, neighbours):
-    graph = set(graph)  # require set for fast lookups to check for invalid neighbour nodes
+def dijkstra(graph, start, neighbours=None):
+    """Dijkstra implementation
+
+    :param graph: The nodes in the graph, optionally a dict like object containing the edges
+    :param start: The starting node
+    :param neighbours: An (optional) callable returning the neighbouring nodes with cost, formatted as (node, cost)
+
+    :return: (distance, previous_node_path)
+    """
+    if neighbours is None and isinstance(graph, collections.abc.Mapping):
+        # Default to neighbours with cost 1 for basic graphs
+        neighbours = lambda v: [(n, 1) for n in graph[v]]
+
+    nodes = set(graph)  # require set for fast lookups to check for invalid neighbour nodes
     dist, prev = {}, {}
     Q = []
-    for v in graph:
+    for v in nodes:
         dist[v] = 999999
         heapq.heappush(Q, (999999, v))
     dist[start] = 0
@@ -63,7 +76,7 @@ def dijkstra(graph, start, neighbours):
         visited.add(u)
 
         for v, cost in neighbours(u):
-            if v in visited or v not in graph:
+            if v in visited or v not in nodes:
                 continue
 
             alt = dist[u] + cost
